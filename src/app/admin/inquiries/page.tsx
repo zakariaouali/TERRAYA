@@ -1,46 +1,37 @@
 import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
+import { AdminHeader } from "@/components/admin/AdminHeader";
+import { LeadList, type LeadItem } from "@/components/admin/LeadList";
+import { LEAD_KINDS } from "@/lib/admin-leads";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminInquiriesPage() {
-  let inquiries: Awaited<ReturnType<typeof prisma.inquiry.findMany>> = [];
+  const session = await getSession();
+  let items: LeadItem[] = [];
   try {
-    inquiries = await prisma.inquiry.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 100,
-    });
+    const rows = await prisma.inquiry.findMany({ orderBy: { createdAt: "desc" }, take: 500, include: { property: { select: { title: true } } } });
+    items = rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      email: r.email,
+      phone: r.phone,
+      createdAt: r.createdAt.toISOString(),
+      status: r.status,
+      note: r.note,
+      message: r.message,
+      details: [
+        ...(r.property ? ([["Property", r.property.title]] as [string, string][]) : []),
+        ...(r.budget ? ([["Budget", r.budget]] as [string, string][]) : []),
+      ],
+    }));
   } catch {
-    // ignore
+    /* database unavailable */
   }
-
   return (
     <div>
-      <p className="eyebrow">Communications</p>
-      <h1 className="font-display text-5xl text-sand-900 mt-3">Inquiries.</h1>
-
-      <div className="mt-10 grid gap-6">
-        {inquiries.map((i) => (
-          <article key={i.id} className="border border-sand-200 p-8 bg-sand-50">
-            <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <div>
-                <p className="font-display text-2xl text-sand-900">{i.name}</p>
-                <p className="text-sand-600 text-sm">{i.email}{i.phone ? ` · ${i.phone}` : ""}</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="eyebrow">{i.status}</span>
-                <span className="text-sand-500 text-xs">
-                  {new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(i.createdAt)}
-                </span>
-              </div>
-            </div>
-            {i.budget && <p className="mt-2 eyebrow">Budget · <span className="normal-case tracking-normal">{i.budget}</span></p>}
-            <p className="mt-5 text-sand-800 leading-relaxed whitespace-pre-line">{i.message}</p>
-          </article>
-        ))}
-        {inquiries.length === 0 && (
-          <p className="text-sand-600 italic">No inquiries yet.</p>
-        )}
-      </div>
+      <AdminHeader eyebrow="Leads" title="Inquiries." description="Messages from the contact form and property pages. Reply, track progress and keep private notes." />
+      <LeadList kind="inquiries" items={items} statuses={LEAD_KINDS.inquiries.statuses} canDelete={session?.role === "ADMIN"} emptyText="No inquiries yet." />
     </div>
   );
 }

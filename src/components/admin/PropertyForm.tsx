@@ -57,14 +57,14 @@ function ListEditor({ label, items, onChange, placeholder }: { label: string; it
       <div className="flex gap-2">
         <Input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={placeholder}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
-        <button type="button" onClick={add} className="shrink-0 border border-sand-300 px-4 hover:bg-sand-100" aria-label="Add">
+        <button type="button" onClick={add} className="shrink-0 border border-sand-300 dark:border-sand-700 px-4 hover:bg-sand-100 dark:hover:bg-sand-800" aria-label="Add">
           <Plus size={16} />
         </button>
       </div>
       {items.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
           {items.map((it, i) => (
-            <span key={`${it}-${i}`} className="inline-flex items-center gap-2 border border-sand-200 bg-sand-50 px-3 py-1 text-sm text-sand-800">
+            <span key={`${it}-${i}`} className="inline-flex items-center gap-2 border border-sand-200 dark:border-sand-800 bg-sand-50 dark:bg-sand-900 px-3 py-1 text-sm text-sand-800 dark:text-sand-200">
               {it}
               <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} aria-label="Remove"><X size={13} /></button>
             </span>
@@ -154,18 +154,18 @@ export function PropertyForm({ initial, id, fromSubmissionId }: { initial?: Part
         <p className="mb-3 text-xs text-sand-500">The first photo is used as the cover. Click the star to make a photo the cover.</p>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {data.images.map((src, i) => (
-            <div key={`${src}-${i}`} className="group relative aspect-[4/3] overflow-hidden border border-sand-200 bg-sand-100">
+            <div key={`${src}-${i}`} className="group relative aspect-[4/3] overflow-hidden border border-sand-200 dark:border-sand-800 bg-sand-100 dark:bg-sand-800">
               <Image src={src} alt="" fill sizes="150px" className="object-cover" />
               {i === 0 && <span className="absolute left-1 top-1 bg-sand-900/85 px-1.5 py-0.5 text-[0.55rem] uppercase tracking-wider text-sand-50">Cover</span>}
               <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
                 {i !== 0 && (
-                  <button type="button" aria-label="Make cover" onClick={() => set("images", [src, ...data.images.filter((_, j) => j !== i)])} className="rounded-full bg-white p-1.5 text-sand-900"><Star size={13} /></button>
+                  <button type="button" aria-label="Make cover" onClick={() => set("images", [src, ...data.images.filter((_, j) => j !== i)])} className="rounded-full bg-white p-1.5 text-sand-900 dark:text-sand-100"><Star size={13} /></button>
                 )}
-                <button type="button" aria-label="Remove" onClick={() => set("images", data.images.filter((_, j) => j !== i))} className="rounded-full bg-white p-1.5 text-sand-900"><X size={13} /></button>
+                <button type="button" aria-label="Remove" onClick={() => set("images", data.images.filter((_, j) => j !== i))} className="rounded-full bg-white p-1.5 text-sand-900 dark:text-sand-100"><X size={13} /></button>
               </div>
             </div>
           ))}
-          <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1 border border-dashed border-sand-300 text-sand-500 hover:border-sand-600 hover:text-sand-800">
+          <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1 border border-dashed border-sand-300 dark:border-sand-700 text-sand-500 hover:border-sand-600 hover:text-sand-800">
             {uploading ? <Spinner size={18} /> : <Upload size={18} />}
             <span className="text-[0.6rem] uppercase tracking-wider">{uploading ? "Uploading…" : "Add photo"}</span>
             <input type="file" accept="image/*" multiple className="hidden" disabled={uploading}
@@ -235,7 +235,7 @@ export function PropertyForm({ initial, id, fromSubmissionId }: { initial?: Part
 
       <section>
         <Label>Search features</Label>
-        <p className="mb-3 text-xs text-sand-600">These power the visitor filters (pool, pets, furnished…). Tick everything that truly applies.</p>
+        <p className="mb-3 text-xs text-sand-600 dark:text-sand-400">These power the visitor filters (pool, pets, furnished…). Tick everything that truly applies.</p>
         <div className="space-y-4">
           {FEATURE_GROUPS.map((g) => (
             <div key={g.key}>
@@ -249,7 +249,7 @@ export function PropertyForm({ initial, id, fromSubmissionId }: { initial?: Part
                       type="button"
                       aria-pressed={on}
                       onClick={() => set("features", on ? data.features.filter((k) => k !== f.key) : [...data.features, f.key])}
-                      className={`border px-3 py-1.5 text-sm transition-colors ${on ? "border-sand-900 bg-sand-900 text-sand-50" : "border-sand-300 text-sand-700 hover:border-sand-600"}`}
+                      className={`border px-3 py-1.5 text-sm transition-colors ${on ? "border-sand-900 bg-sand-900 text-sand-50" : "border-sand-300 dark:border-sand-700 text-sand-700 dark:text-sand-300 hover:border-sand-600"}`}
                     >
                       {f.en}
                     </button>
@@ -261,7 +261,7 @@ export function PropertyForm({ initial, id, fromSubmissionId }: { initial?: Part
         </div>
       </section>
 
-      <label className="flex items-center gap-3 text-sm text-sand-800">
+      <label className="flex items-center gap-3 text-sm text-sand-800 dark:text-sand-200">
         <input type="checkbox" checked={data.featured} onChange={(e) => set("featured", e.target.checked)} className="h-4 w-4" />
         Feature on the homepage
       </label>
@@ -273,7 +273,7 @@ export function PropertyForm({ initial, id, fromSubmissionId }: { initial?: Part
           {status === "saving" && <Spinner size={15} />}
           {status === "saving" ? "Saving…" : id ? "Save changes" : "Create property"}
         </Button>
-        <button type="button" onClick={() => router.push("/admin/properties")} className="px-6 text-xs uppercase tracking-[0.18em] text-sand-600 hover:text-sand-900">
+        <button type="button" onClick={() => router.push("/admin/properties")} className="px-6 text-xs uppercase tracking-[0.18em] text-sand-600 dark:text-sand-400 hover:text-sand-900 dark:hover:text-sand-100">
           Cancel
         </button>
       </div>

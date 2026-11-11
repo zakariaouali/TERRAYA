@@ -1,6 +1,8 @@
-import Image from "next/image";
 import { prisma } from "@/lib/prisma";
-import { ListingSubmissionRowActions } from "@/components/admin/ListingSubmissionRowActions";
+import { getSession } from "@/lib/auth";
+import { AdminHeader } from "@/components/admin/AdminHeader";
+import { LeadList, type LeadItem } from "@/components/admin/LeadList";
+import { LEAD_KINDS } from "@/lib/admin-leads";
 
 export const dynamic = "force-dynamic";
 
@@ -14,67 +16,33 @@ function parseArr(s: string): string[] {
 }
 
 export default async function AdminListingsPage() {
-  let submissions: Awaited<ReturnType<typeof prisma.listingSubmission.findMany>> = [];
+  const session = await getSession();
+  let items: LeadItem[] = [];
   try {
-    submissions = await prisma.listingSubmission.findMany({ orderBy: { createdAt: "desc" } });
+    const rows = await prisma.listingSubmission.findMany({ orderBy: { createdAt: "desc" }, take: 500 });
+    items = rows.map((s) => ({
+      id: s.id,
+      name: s.name,
+      email: s.email,
+      phone: s.phone,
+      createdAt: s.createdAt.toISOString(),
+      status: s.status,
+      note: s.note,
+      tag: s.listingType === "RENT" ? "To rent" : "To sell",
+      details: [
+        ["Property type", s.propertyType],
+        ["City / district", s.city],
+      ],
+      images: parseArr(s.images),
+      convertHref: `/admin/properties/new?fromSubmission=${s.id}`,
+    }));
   } catch {
-    // ignore — DB not connected
+    /* database unavailable */
   }
-
   return (
     <div>
-      <p className="eyebrow">Sellers</p>
-      <h1 className="font-display text-5xl text-sand-900 mt-3">Listing submissions.</h1>
-
-      <div className="mt-10 border border-sand-200 bg-sand-50">
-        <table className="w-full text-sm">
-          <thead className="bg-sand-100">
-            <tr className="text-left text-sand-700">
-              <th className="px-5 py-4 eyebrow">Photo</th>
-              <th className="px-5 py-4 eyebrow">Name</th>
-              <th className="px-5 py-4 eyebrow">Contact</th>
-              <th className="px-5 py-4 eyebrow">Type</th>
-              <th className="px-5 py-4 eyebrow">City</th>
-              <th className="px-5 py-4 eyebrow text-right">Status / Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {submissions.map((s) => {
-              const images = parseArr(s.images);
-              return (
-                <tr key={s.id} className="border-t border-sand-200">
-                  <td className="px-5 py-4">
-                    {images[0] ? (
-                      <div className="relative h-14 w-14 overflow-hidden border border-sand-200">
-                        <Image src={images[0]} alt="" fill sizes="56px" className="object-cover" />
-                      </div>
-                    ) : (
-                      <div className="h-14 w-14 border border-sand-200 bg-sand-100" />
-                    )}
-                  </td>
-                  <td className="px-5 py-4 text-sand-900 font-medium">{s.name}</td>
-                  <td className="px-5 py-4 text-sand-700">{s.phone} · {s.email}</td>
-                  <td className="px-5 py-4 text-sand-700">
-                    {s.propertyType}
-                    <span className="ml-2 text-[0.6rem] uppercase tracking-wider text-sand-500">
-                      {s.listingType === "RENT" ? "Rent" : "Sale"}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4 text-sand-700">{s.city}</td>
-                  <td className="px-5 py-4 text-right"><ListingSubmissionRowActions id={s.id} status={s.status} /></td>
-                </tr>
-              );
-            })}
-            {submissions.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-5 py-10 text-center text-sand-600 italic">
-                  No submissions yet.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      <AdminHeader eyebrow="Sellers" title="Seller submissions." description="Owners who want to sell or rent through TERRAYA. Call them, then convert a good one into a draft listing in one click." />
+      <LeadList kind="submissions" items={items} statuses={LEAD_KINDS.submissions.statuses} canDelete={session?.role === "ADMIN"} emptyText="No submissions yet." />
     </div>
   );
 }

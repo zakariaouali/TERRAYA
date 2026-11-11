@@ -73,6 +73,7 @@ model Inquiry {
   message    String    @db.Text
   budget     String?
   status     String    @default("NEW") // NEW | CONTACTED | QUALIFIED | CLOSED
+  note       String?   @db.Text // internal staff note
   createdAt  DateTime  @default(now())
 
   @@index([status, createdAt])
@@ -111,9 +112,11 @@ model ConsultationRequest {
   time      String?
   message   String?  @db.Text
   ip        String?
+  status    String   @default("NEW") // NEW | CONTACTED | CLOSED
+  note      String?  @db.Text // internal staff note
   createdAt DateTime @default(now())
 
-  @@index([createdAt])
+  @@index([status, createdAt])
 }
 
 model PropertyRequest {
@@ -129,6 +132,7 @@ model PropertyRequest {
   maxBudget    BigInt?
   notes        String?  @db.Text
   status       String   @default("NEW") // NEW | CONTACTED | CLOSED
+  note         String?  @db.Text // internal staff note
   ip           String?
   createdAt    DateTime @default(now())
 
@@ -146,6 +150,7 @@ model ListingSubmission {
   images              String   @db.Text // JSON-encoded string[]
   status              String   @default("NEW") // NEW | CONTACTED | CONVERTED | DECLINED
   convertedPropertyId String?
+  note                String?  @db.Text // internal staff note
   ip                  String?
   createdAt           DateTime @default(now())
 

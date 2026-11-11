@@ -22,6 +22,16 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return fail("Invalid email or password.", 400);
 
   const { email, password } = parsed.data;
+  try {
+    return await authenticate(email, password, ip);
+  } catch (err) {
+    // Typically the database being unreachable: answer, don't hang.
+    console.error("[login] failed", err);
+    return fail("The service is temporarily unavailable. Please try again in a moment.", 503);
+  }
+}
+
+async function authenticate(email: string, password: string, ip: string) {
   const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
   if (!user) {
     await audit({ action: "LOGIN_FAILED", entity: "User", ip, metadata: { email } });

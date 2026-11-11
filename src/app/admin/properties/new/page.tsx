@@ -39,7 +39,7 @@ export default async function NewPropertyPage({
   return (
     <div>
       <p className="eyebrow">Portfolio</p>
-      <h1 className="font-display text-5xl text-sand-900 mt-3">New property.</h1>
+      <h1 className="font-display text-5xl text-sand-900 dark:text-sand-100 mt-3">New property.</h1>
       <div className="mt-10">
         <PropertyForm initial={initial} fromSubmissionId={submissionFound ? fromSubmission : undefined} />
       </div>

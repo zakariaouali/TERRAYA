@@ -48,7 +48,7 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
   return (
     <div>
       <p className="eyebrow">Portfolio</p>
-      <h1 className="font-display text-4xl text-sand-900 mt-3">Edit · {p.title}</h1>
+      <h1 className="font-display text-4xl text-sand-900 dark:text-sand-100 mt-3">Edit · {p.title}</h1>
       <div className="mt-10">
         <PropertyForm id={p.id} initial={initial} />
       </div>

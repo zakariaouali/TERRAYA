@@ -20,17 +20,23 @@ function LoginInner() {
     setLoading(true);
     setError(null);
     const fd = new FormData(e.currentTarget);
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: fd.get("email"),
-        password: fd.get("password"),
-      }),
-    });
-    const json = await res.json();
-    if (!res.ok || !json.success) {
-      setError(json.error ?? "Invalid credentials.");
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: fd.get("email"),
+          password: fd.get("password"),
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        setError(json.error ?? (res.status >= 500 ? "The service is temporarily unavailable. Please try again." : "Invalid credentials."));
+        setLoading(false);
+        return;
+      }
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
       setLoading(false);
       return;
     }
